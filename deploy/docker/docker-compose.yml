@@ -1,0 +1,58 @@
+# ============================================================
+#  دکتر ۲۴۷ — استقرار با Docker (گزینه جایگزین برای سرورهای خارج از ایران)
+# ------------------------------------------------------------
+#  ⚠ روی سرور داخل ایران از این مسیر استفاده نکن — Docker Hub برای IP ایران
+#  مسدود است و pull ایمیج‌ها خطا می‌دهد. روی سرور ایران از deploy.sh اصلی
+#  (systemd) استفاده کن.
+#
+#  اجرا روی سرور خارج از ایران:
+#    cd deploy/docker
+#    cp .env.example .env  &&  nano .env    ← DOMAIN و کلیدها را بگذار
+#    docker compose up -d --build
+# ------------------------------------------------------------
+name: dr247
+
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: dr247-app:latest
+    container_name: dr247-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Asia/Tehran
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: file:/app/db/custom.db
+    volumes:
+      # دیتابیس + کلید رمزنگاری روی هاست می‌ماند (حتی بعد از بازسازی کانتینر)
+      - ../data/db:/app/db
+    expose:
+      - "3000"
+    networks: [dr247net]
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: dr247-caddy
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [dr247net]
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  dr247net:

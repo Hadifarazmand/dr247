@@ -1,0 +1,24 @@
+# ignore for docker build context (context = project root)
+node_modules
+.next
+data
+backups
+download
+upload
+skills
+tool-results
+docs
+tests
+examples
+scripts
+db/custom.db-journal
+db/custom.db-wal
+db/custom.db-shm
+db/.keys.json
+.env
+*.zip
+dev.log
+bun.lock
+**/.git
+**/node_modules
+**/*.log

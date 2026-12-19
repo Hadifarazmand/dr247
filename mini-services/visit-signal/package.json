@@ -1,0 +1,12 @@
+{
+  "name": "visit-signal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Signaling service for Dr247 online visits (audio/video WebRTC relay)",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "socket.io": "^4.7.5"
+  }
+}

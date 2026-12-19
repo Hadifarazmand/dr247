@@ -1,0 +1,7 @@
+# دکتر ۲۴۷ — Caddy داخل Docker (HTTPS خودکار)
+# دامنه از فایل .env کنار docker-compose.yml خوانده می‌شود.
+
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:3000
+}

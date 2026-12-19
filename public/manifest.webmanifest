@@ -1,0 +1,19 @@
+{
+  "name": "دکتر ۲۴۷ | پذیرش هوشمند پزشکی",
+  "short_name": "دکتر ۲۴۷",
+  "description": "قبل از مراجعه به پزشک، شرح‌حال شما را هوش مصنوعی با سؤال‌های حیاتی و دقیق می‌گیرد و پرونده آماده با کد یکتا تحویل پزشک می‌دهد.",
+  "lang": "fa-IR",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5fbfa",
+  "theme_color": "#0d9488",
+  "icons": [
+    { "src": "/dr247-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/dr247-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/dr247-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/dr247-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

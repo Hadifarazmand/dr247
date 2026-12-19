@@ -1,0 +1,804 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Doctor {
+  id              String          @id @default(cuid())
+  slug            String          @unique
+  name            String
+  specialty       String
+  bio             String?
+  username        String          @unique
+  passwordHash    String
+  clinicCode      String          @default("CLN-1234")
+  clinicName      String          @default("درمانگاه نوین سلامت")
+  clinicId        String?
+  clinic          Clinic?         @relation(fields: [clinicId], references: [id])
+  isOnShift       Boolean         @default(false)
+  /* پزشک ویزیت آنلاین — در بخش ویزیت آنلاین سایت دیده می‌شود */
+  isOnline        Boolean         @default(false)
+  /* پزشک حضوری درمانگاه — در لیست پزشکان، شیفت و پذیرش درمانگاه دیده می‌شود
+     (مورد ۲: یک پزشک می‌تواند هم‌زمان هم حضوری باشد و هم آنلاین) */
+  isInPerson      Boolean         @default(false)
+  experienceYears Int             @default(8)
+  rating          Float           @default(4.8)
+  /* مورد ۳: نرخ ویزیت پزشک (تومان) — ادمین هنگام درج پزشک تعیین می‌کند؛
+     صفر یعنی تعرفه پیش‌فرض سامانه استفاده شود */
+  visitRate       Int             @default(0)
+  /* مورد ۴: عکس پروفایل پزشک — data URL رمزنگاری‌شده (AES-256-GCM)
+     ادمین در پنل انتخاب می‌کند؛ برای بیماران در سایت و پنل پزشک نمایش داده می‌شود */
+  photo           String?
+  /* ============================================================
+     اعلان شخصی پیام‌رسان پزشک (بله/تلگرام) — مورد ۱ کاربر
+     هر پزشک می‌تواند ربات خودش را وصل کند تا «هر ویزیت ثبت‌شده برای او»
+     جداگانه در بله یا تلگرامِ خودش پیام بگیرد؛ ادمین هم می‌تواند از پنل
+     برای هر پزشک همین تنظیمات را وارد/فعال کند.
+     ============================================================ */
+  notifyBotsEnabled   Boolean @default(false)
+  notifyBaleToken     String  @default("")
+  notifyBaleChat      String  @default("")
+  notifyTelegramToken String  @default("")
+  notifyTelegramChat  String  @default("")
+  /* اعلان ایمیلی پزشک (مورد ۲ کاربر) — ایمیل معتبر پزشک؛
+     هر درخواستِ ثبت‌شده برای او با ایمیل هم اطلاع‌رسانی می‌شود؛
+     ادمین از پنل و پزشک از پنل خودش می‌تواند آن را وارد کند */
+  notifyEmail         String  @default("")
+
+  /* اعلان‌های لحظه‌ای پنل پزشک — زنگوله داشبورد */
+  notifications   DoctorNotification[]
+  /* آخرین ورود پزشک — بخش «کاربران سایت» پنل ادمین */
+  lastLoginAt     DateTime?
+  patients        PatientRecord[]
+  shifts          Shift[]
+  onlineVisits    OnlineVisitSession[]
+  referralsIssued Referral[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([isOnline])
+  @@index([isOnShift])
+}
+
+model Clinic {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  kind      String   @default("clinic")
+  address   String?
+  phone     String?
+  doctors   Doctor[]
+  shifts    Shift[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Shift {
+  id        String   @id @default(cuid())
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  clinicId  String?
+  clinic    Clinic?  @relation(fields: [clinicId], references: [id])
+  date      String
+  startMin  Int
+  endMin    Int
+  /* مورد ۳: نرخ ویزیت اختصاصی این شیفت (تومان) — خالی = نرخ پزشک */
+  visitRate Int?
+  createdAt DateTime @default(now())
+
+  /* سرعت: پرکوئری‌ترین فیلتر سامانه — وضعیت شیفت هر پزشک بر اساس تاریخ امروز */
+  @@index([date])
+  @@index([doctorId, date])
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+/* ============================================================
+   کلید فعال/غیرفعال خدمات سایت (خواست صاحب سایت):
+   ادمین در پنل مدیریت هر خدمت منوی سایت را روشن/خاموش می‌کند؛
+   خدمتِ خاموش در سایت با نشان «به‌زودی» نمایش داده می‌شود تا
+   کاربر بفهمد خدمت در حال بررسی و فعال‌سازی است.
+   - key: شناسهٔ یکتای خدمت (همان کلید ویو، مثل lab یا med-order)
+   - رکورد نبود = پیش‌فرض فعال (fail-open)
+   ============================================================ */
+model ServiceFlag {
+  key       String   @id
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+model Patient {
+  id           String          @id @default(cuid())
+  phone        String          @unique
+  fullName     String
+  passwordHash String
+  records      PatientRecord[]
+  orders       MedicineOrder[]
+  /* آخرین ورود بیمار — بخش «کاربران سایت» پنل ادمین */
+  lastLoginAt  DateTime?
+  medRequests  MedRequest[]
+  notifications Notification[]
+  onlineVisits OnlineVisitSession[]
+  referrals    Referral[]
+  invoices     Invoice[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+/* ============================================================
+   درخواست مستقل سفارش دارو (بدون ویزیت) — فلو جدید «سفارش دارو»
+   بیمار فقط دارو می‌خواهد؛ با یا بدون نسخه:
+     - نسخه الکترونیک → کد رهگیری نسخه
+     - نسخه کاغذی    → فایل اسکن نسخه (با مهر پزشک)
+     - بدون نسخه     → لیست دستی داروها (نام + نوع + تعداد)
+   گیرنده می‌تواند خود بیمار یا شخص دیگری باشد.
+   روند پیگیری دقیقاً همان ۵ مرحله سفارش داروخانه است.
+   ============================================================ */
+model MedRequest {
+  id               String   @id @default(cuid())
+  /* کد رهگیری مرسوله — MR-XXXXXX */
+  code             String   @unique
+  /* سفارش‌دهنده */
+  phone            String
+  fullName         String
+  gender           String
+  age              Int
+  /* گیرنده سفارش — self | other */
+  recipientType    String   @default("self")
+  recipientName    String?
+  recipientNationalId String?
+  recipientPhone   String?
+  recipientGender  String?
+  recipientInsurance String?
+  /* نسخه */
+  hasPrescription  Boolean  @default(false)
+  /* electronic | paper */
+  prescriptionType String?
+  prescriptionCode String?
+  prescriptionFileName String?
+  prescriptionFileMime String?
+  prescriptionFileSize Int?
+  prescriptionFileData Bytes?
+  /* اقلام دارو (وقتی نسخه ندارند) — JSON [{name, type, qty}] */
+  items            String   @default("[]")
+  /* بیمه و توضیحات تکمیلی */
+  insuranceName    String?
+  notes            String?
+  /* محل تحویل */
+  address          String
+  /* placed | reviewing | packing | delivering | delivered | cancelled */
+  status           String   @default("placed")
+  statusNote       String?
+  /* پرداخت سفارش مستقل — cash (کارتخوان در محل) | card (کارت به کارت + فیش) */
+  paymentMethod    String   @default("cash")
+  paymentStatus    String   @default("unpaid")
+  /* فیش کارت به کارت سفارش مستقل */
+  receiptStatus    String   @default("none")
+  receiptTracking  String?
+  receiptName      String?
+  receiptMime      String?
+  receiptSize      Int?
+  receiptData      Bytes?
+  /* اتصال به حساب بیمار برای زنگوله اعلان — اگر موبایل با حساب موجود یکی بود */
+  patientId        String?
+  patient          Patient? @relation(fields: [patientId], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  /* سرعت: پایش لحظه‌ای ادمین + پیگیری مرسوله */
+  @@index([status])
+  @@index([createdAt])
+  @@index([updatedAt])
+  @@index([patientId])
+}
+
+model PatientRecord {
+  id                 String          @id @default(cuid())
+  code               String          @unique
+  fullName           String
+  age                Int
+  gender             String
+  phone              String?
+  insurance          String?
+  nationalId         String?
+  complaint          String
+  conversation       String          @default("[]")
+  summary            String?
+  keyFindings        String          @default("[]")
+  redFlags           String          @default("[]")
+  severity           String          @default("pending")
+  aiOpinion          String?
+  specialtySuggested String?
+  doctorId           String?
+  doctor             Doctor?         @relation(fields: [doctorId], references: [id])
+  source             String          @default("online")
+  /* --- تفکیک نوع ویزیت (مورد ۵) ---
+     "inperson" = پیش ویزیت حضوری (بیمار از لیست پزشکان/پذیرش هوشمند آمده و به درمانگاه می‌آید)
+     "online"   = ویزیت آنلاین غیرحضوری (بیمار از منوی ویزیت آنلاین آمده) */
+  visitKind          String          @default("inperson")
+  clinicCode         String?
+  status             String          @default("waiting")
+  /* --- patient account link --- */
+  patientId          String?
+  patient            Patient?        @relation(fields: [patientId], references: [id])
+  /* --- رضایت‌نامه آگاهانه ویزیت ---
+     نسخه متن رضایت‌نامه پذیرفته‌شده + زمان تیک زدن بیمار؛
+     سرور بدون رضایت پرونده نمی‌سازد (server-side enforcement) */
+  consentVersion     String?
+  consentAcceptedAt  DateTime?
+  /* --- پرداخت حق ویزیت (کارت‌به‌کارت بدون درگاه — گیت شروع ویزیت) ---
+     unpaid    = هنوز رسیدی ثبت نشده
+     submitted = فیش و شماره رسید ثبت شده و در انتظار بررسی ادمین است
+     verified  = ادمین فیش را تایید کرده؛ پزشک می‌تواند ویزیت را شروع کند
+     rejected  = فیش رد شده (با دلیل)؛ بیمار می‌تواند رسید جدید بفرستد */
+  payStatus          String          @default("unpaid")
+  payAmount          Int?            // مبلغ ویزیت (تومان) — از نرخ پزشک هنگام اتصال رسید
+  payVerifiedAt      DateTime?
+  payVerifiedBy      String?
+  payRejectNote      String?         // دلیل رد آخرین رسید — AES-256-GCM
+  payReceipts        PaymentReceipt[]
+  /* --- prescription (نسخه پزشک) --- */
+  prescription       String?
+  prescribedAt       DateTime?
+  prescriptionBy     String?
+  /* --- pharmacy orders (سفارش آنلاین دارو) --- */
+  medicineOrders     MedicineOrder[]
+  onlineVisitSessions OnlineVisitSession[]
+  /* --- attachments (آزمایش و مدارک) --- */
+  attachments        Attachment[]
+  /* --- معرفی‌نامه‌ها و ارجاع‌های صادرشده از این پرونده --- */
+  referrals          Referral[]
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  /* سرعت: پرکوئری‌ترین فیلترهای پرونده — آمار سایت، لیست پزشک، پایش ادمین،
+     پیگیری با شماره موبایل و مرتب‌سازی بر اساس زمان */
+  @@index([status])
+  @@index([doctorId])
+  @@index([phone])
+  @@index([createdAt])
+  @@index([updatedAt])
+  @@index([patientId])
+}
+
+/* ============================================================
+   معرفی‌نامه پزشکی و ارجاع دیجیتال بیمار
+   - id از نوع Int و autoincrement ⇒ شماره یکتا از عدد ۱ شروع می‌شود
+   - فقط پزشک صادر می‌کند؛ بیمار فقط مشاهده/دانلود
+   - چرخه وضعیت: draft → issued → viewed | cancelled
+   - اصلاح پس از صدور = نسخه جدید با ثبت علت (سوابق حفظ می‌شود)
+   - زیرساخت توسعه آینده: اتصال به مراکز درمانی (destinationRef + statusHistory)
+   ============================================================ */
+model Referral {
+  id          Int     @id @default(autoincrement())
+  recordId    String
+  record      PatientRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  patientId   String?
+  patient     Patient?      @relation(fields: [patientId], references: [id])
+  doctorId    String?
+  doctor      Doctor?       @relation(fields: [doctorId], references: [id])
+  /* specialist_doctor | other_doctor | clinic | hospital */
+  type        String
+  destinationSpecialty String?
+  destinationName      String?
+  /* urgent | asap | routine */
+  priority    String  @default("routine")
+  /* اسنپ‌شات خودکار از پرونده (مشخصات بیمار/پزشک) — JSON */
+  patientInfo String  @default("{}")
+  doctorInfo  String  @default("{}")
+  /* محتوای فرم معرفی‌نامه — شرح حال و علائم، سوابق، تشخیص، علت ارجاع،
+     تخصص/بخش موردنیاز، اقدامات انجام‌شده، توضیحات تکمیلی */
+  history         String @default("")
+  medicalHistory  String @default("")
+  diagnosis       String @default("")
+  reason          String @default("")
+  neededSpecialty String @default("")
+  actions         String @default("")
+  notes           String @default("")
+  /* draft | issued | viewed | cancelled */
+  status      String  @default("draft")
+  /* سوابق تغییر وضعیت با زمان — JSON [{status, at, by, note}] */
+  statusHistory String @default("[]")
+  cancelReason   String?
+  revisionReason String?
+  /* اصلاح: نسخه جدید به نسخه قبلی اشاره می‌کند؛ سوابق حفظ می‌شود */
+  supersedesId   Int?
+  /* فایل PDF رسمی صادرشده (ذخیره در دیتابیس، دانلود فقط مجاز) */
+  pdfName  String?
+  pdfMime  String?
+  pdfSize  Int?
+  pdfData  Bytes?
+  issuedAt   DateTime?
+  viewedAt   DateTime?
+  cancelledAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([recordId])
+  @@index([doctorId])
+}
+
+/* ============================================================
+   فاکتور دیجیتال خدمات — صادرشده توسط سامانه پس از تایید بیمار
+   - id از نوع Int ⇒ شماره فاکتور از ۱ شروع می‌شود
+   - بیمار در پایان خدمات، خدمات کامل‌شده را با انتخاب بیمه تایید می‌کند
+   - مبلغ‌ها به تومان؛ items JSON با جزئیات هر خدمت
+   ============================================================ */
+model Invoice {
+  id          Int     @id @default(autoincrement())
+  code        String  @unique
+  patientId   String?
+  patient     Patient?      @relation(fields: [patientId], references: [id])
+  patientName String
+  phone       String?
+  nationalId  String?
+  insurance   String?
+  /* JSON [{kind, refId, refCode, title, date, basePrice, insuranceApplied, insuranceDiscount, payable}] */
+  items       String  @default("[]")
+  totalBase      Int @default(0)
+  totalInsurance Int @default(0)
+  /* مورد ۶: مجموع تخفیف کد تخفیف اعمال‌شده (تومان) */
+  totalDiscount  Int @default(0)
+  totalPayable   Int @default(0)
+  /* issued | cancelled */
+  status      String  @default("issued")
+  pdfName  String?
+  pdfMime  String?
+  pdfSize  Int?
+  pdfData  Bytes?
+  issuedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+/* ============================================================
+   مورد ۶: کدهای تخفیف خدمات سایت — تعریف در پنل ادمین
+   - فقط خدمات ویزیت (آنلاین/حضوری) مشمول تخفیف می‌شوند؛
+     سرویس سفارش دارو طبق سیاست سایت بدون تخفیف است
+   - بازه فعال‌بودن + سقف تعداد استفاده سمت سرور کنترل می‌شود
+   ============================================================ */
+model DiscountCode {
+  id         String   @id @default(cuid())
+  code       String   @unique
+  /* serviceKey: all | visit_online | visit_clinic */
+  serviceKey String   @default("all")
+  percent    Int
+  /* بازه فعال‌بودن (به وقت تهران) */
+  startsAt   DateTime
+  endsAt     DateTime
+  /* سقف تعداد استفاده — صفر = بدون محدودیت */
+  maxUses    Int      @default(0)
+  usedCount  Int      @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model MedicineOrder {
+  id             String        @id @default(cuid())
+  code           String        @unique
+  recordId       String
+  record         PatientRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  patientId      String?
+  patient        Patient?      @relation(fields: [patientId], references: [id])
+  /* اقلام نسخه — هر خط یک دارو */
+  items          String        @default("[]")
+  /* داروهای متفرقه (OTC) — درخواست شخصی بیمار، جدای از نسخه پزشک */
+  otcItems       String        @default("[]")
+  deliveryAddress String
+  phone          String
+  note           String?
+  /* cash (در محل با کارتخوان) | card (کارت به کارت + ارسال فیش)
+     مقدار قدیمی online هم به کارت به کارت نگاشت می‌شود */
+  paymentMethod  String        @default("cash")
+  /* unpaid | paid */
+  paymentStatus  String        @default("unpaid")
+  /* placed | preparing | delivering | delivered | cancelled */
+  status         String        @default("placed")
+  statusNote     String?
+  /* ------- فیش کارت به کارت (روش پرداخت «کارت به کارت») -------
+     بیمار پس از تایید داروخانه و مشاهده شماره کارت، فیش را بارگذاری می‌کند؛
+     none = فیشی ارسال نشده | uploaded = فیش ارسال شده و در انتظار تایید */
+  receiptStatus  String        @default("none")
+  receiptName    String?
+  receiptMime    String?
+  receiptSize    Int?
+  receiptData    Bytes?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  /* سرعت: لیست سفارش‌های ادمین + زنگوله اعلان بیمار */
+  @@index([status])
+  @@index([createdAt])
+  @@index([recordId])
+  @@index([patientId])
+}
+
+/* ============================================================
+   مورد ۱۸ — فاکتور دستی ادمین (فاکتورساز)
+   ادمین برای بیمار فاکتور می‌سازد: نام و کدملی و بیمه + ردیف خدمات
+   با مبلغ قابل ویرایش؛ خروجی PDF روی سربرگ رسمی سایت یا نمایش تحت وب.
+   id از نوع Int ⇒ شماره فاکتور دستی از ۱ شروع می‌شود.
+   ============================================================ */
+model ClinicInvoice {
+  id          Int     @id @default(autoincrement())
+  code        String  @unique
+  patientName String
+  phone       String?
+  nationalId  String?
+  insurance   String?
+  /* JSON [{title, qty, unitPrice, total, note?}] */
+  items       String  @default("[]")
+  /* یادداشت پایین فاکتور (اختیاری) */
+  note        String?
+  totalAmount Int     @default(0)
+  pdfName  String?
+  pdfMime  String?
+  pdfSize  Int?
+  pdfData  Bytes?
+  createdAt DateTime @default(now())
+}
+
+/* نظرسنجی بیماران — نمایش واقعی در سایت؛ هیچ دیتای پیش‌فرضی وجود ندارد */
+model Feedback {
+  id        String   @id @default(cuid())
+  name      String
+  city      String?
+  /* امتیاز ۱ تا ۵ ستاره */
+  rating    Int
+  comment   String
+  /* ادمین می‌تواند نظر نامناسب را از نمایش عمومی خارج کند */
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Attachment {
+  id         String        @id @default(cuid())
+  recordId   String
+  record     PatientRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  fileName   String
+  mimeType   String
+  size       Int
+  data       Bytes
+  kind       String        @default("lab")
+  uploadedBy String        @default("patient")
+  createdAt  DateTime      @default(now())
+
+  /* سرعت: مدارک و آزمایش‌های هر پرونده */
+  @@index([recordId])
+}
+
+/* اعلان‌های بیمار — زنگوله حساب کاربری؛ با هر رخداد جدید (باز شدن پرونده، نسخه،
+   تایید داروخانه، ارسال پیک و…) یک ردیف ساخته می‌شود */
+model Notification {
+  id        String   @id @default(cuid())
+  patientId String?
+  patient   Patient? @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  recordId  String?
+  kind      String   @default("info")
+  /* record_open | prescription | visit_done | order_placed | order_reviewing |
+     order_packing | order_delivering | order_delivered | order_cancelled | order_paid */
+  title     String
+  body      String   @default("")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  /* سرعت: زنگوله اعلان بیمار — آخرین اعلان‌های هر حساب */
+  @@index([patientId, createdAt])
+}
+
+/* نشست ویزیت آنلاین — تلفنی یا تصویری؛ شماره تماس بیمار هنگام درخواست الزامی است */
+model OnlineVisitSession {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  recordId  String
+  record    PatientRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  patientId String?
+  patient   Patient? @relation(fields: [patientId], references: [id])
+  doctorId  String?
+  doctor    Doctor?  @relation(fields: [doctorId], references: [id])
+  /* audio | video */
+  mode      String   @default("video")
+  phone     String
+  /* requested | active | ended | missed */
+  status    String   @default("requested")
+  /* مورد ۱۶: چه کسی روم را ساخت — patient (قدیمی) | doctor (فقط پزشک مجاز به ساخت است) */
+  initiator String   @default("patient")
+  note      String?
+  startedAt DateTime?
+  endedAt   DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /* سرعت: اتصال تماس و پایش نشست‌های فعال */
+  @@index([status])
+  @@index([doctorId])
+  @@index([recordId])
+}
+
+/* ============================================================
+   اعلان‌های لحظه‌ای پنل پزشک — زنگوله داشبورد پزشک
+   با هر رخداد مربوط به خودِ پزشک (درخواست تماس آنلاین جدید، پذیرش
+   جدید، تایید پرداخت حق ویزیت و…) یک ردیف ساخته می‌شود؛ پزشک با
+   long-poll همان لحظه با «زنگ کوچک + اعلان مرورگر» باخبر می‌شود.
+   ============================================================ */
+model DoctorNotification {
+  id        String   @id @default(cuid())
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  /* visit_requested | record_assigned | payment_verified | call_invite | info */
+  kind      String   @default("info")
+  title     String
+  body      String   @default("")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  /* سرعت: زنگوله اعلان پزشک — آخرین اعلان‌های هر پزشک */
+  @@index([doctorId, createdAt])
+}
+
+/* ============================================================
+   خدمات روانکاوی و مشاوره — فرم ثبت اطلاعات از سمت بیمار/بازدیدکننده
+   کاربر اطلاعات خودش را ثبت می‌کند و پیگیری فقط تلفنی است؛
+   ادمین در پنل مدیریت تب «روانکاوی و مشاوره» آن‌ها را می‌بیند و
+   با ثبت هر درخواست جدید فوراً اعلان (زنگ + نوتیف) می‌گیرد.
+   ============================================================ */
+model CounselingRequest {
+  id          String   @id @default(cuid())
+  /* کد پیگیری عمومی — PSY-XXXXXX؛ به مراجع داده می‌شود تا وضعیت را در صفحه پیگیری ببیند */
+  trackCode   String   @unique @default("")
+  name        String
+  phone       String
+  age         Int?
+  /* موضوع درخواست مشاوره — از لیست انتخابی یا متن آزاد */
+  topic       String
+  /* زمان مناسب تماس (اختیاری) */
+  preferredTime String?
+  description String
+  /* new | sent (ارسال برای مشاور) | in_progress | done | cancelled */
+  status      String   @default("new")
+  statusNote  String?
+  /* مشاور انتخاب‌شده توسط ادمین — پس از «ارسال برای مشاور» */
+  psychologistId String?
+  psychologist   Psychologist? @relation(fields: [psychologistId], references: [id], onDelete: SetNull)
+  sentAt      DateTime?
+  /* لینک گوگل‌میت که مشاور برای این مراجع می‌سازد و در پیگیری نمایش داده می‌شود */
+  meetLink    String?
+  /* وضعیت اتاق تماس صوتی درون‌سایتی — none | open (روم باز است) | ended */
+  callStatus  String   @default("none")
+  /* کد اتاق تماس صوتی — برای پیوستن مراجع از صفحه پیگیری */
+  callRoomCode String  @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([psychologistId])
+}
+
+/* ============================================================
+   روانشناس / روانکاو / مشاور — پنل مستقل با رنگ و لودینگ اختصاصی
+   - توسط ادمین در پنل مدیریت تعریف می‌شود (مثل پزشک: نام، یوزر، رمز)
+   - ورود با یوزرنیم و پسورد از لینک مخفی پنل روانشناس
+   - اعلان شخصی بله/تلگرام: هر مراجعِ ارسال‌شده برای او پیام می‌گیرد
+   - عکس پروفایل: data URL رمزنگاری‌شده (AES-256-GCM)
+   ============================================================ */
+model Psychologist {
+  id           String   @id @default(cuid())
+  name         String
+  /* عنوان تخصصی نمایشی — روانشناس | روانکاو | مشاور ... */
+  title        String   @default("روانشناس")
+  bio          String?
+  username     String   @unique
+  passwordHash String
+  photo        String?
+  isActive     Boolean  @default(true)
+  /* اعلان شخصی بله/تلگرام این مشاور */
+  notifyBotsEnabled   Boolean @default(false)
+  notifyBaleToken     String  @default("")
+  notifyBaleChat      String  @default("")
+  notifyTelegramToken String  @default("")
+  notifyTelegramChat  String  @default("")
+  /* اعلان ایمیلی این مشاور (مورد ۲ کاربر) — با «ارسال برای مشاور» ایمیل هم می‌رود */
+  notifyEmail         String  @default("")
+  lastLoginAt  DateTime?
+  requests     CounselingRequest[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+/* ============================================================
+   مستندات سایت — گواهی پزشکان، مجوزها و هر سند رسمی دیگر
+   ادمین از پنل (بخش تنظیمات → مستندات سایت) با «عنوان + فایل»
+   هر سند را بارگذاری می‌کند؛ نمایش عمومی در صفحهٔ «مستندات دکتر۲۴۷»
+   (لینک فوتر) در کادرهای زیبا با مشاهدهٔ بزرگ‌تر (لایت‌باکس).
+   ============================================================ */
+model SiteDocument {
+  id        String   @id @default(cuid())
+  title     String
+  fileName  String
+  mimeType  String
+  size      Int
+  data      Bytes
+  /* ترتیب نمایش — کوچک‌تر اول */
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+/* ============================================================
+   تبلیغات سایت — مورد ۲ کاربر
+   ادمین از پنل (تب «تبلیغات») پوستر + متن تبلیغ را بارگذاری می‌کند؛
+   در صفحهٔ سایت به‌صورت یک کادر زیبا با دکمهٔ ضربدر بستن نمایش داده می‌شود.
+   maxImpressions = «چند بار برای هر بیمار/دستگاه نمایش داده شود» —
+   شمارش با localStorage سمت مرورگر انجام می‌شود و بعد از رسیدن به سقف،
+   دیگر به آن کاربر نشان داده نمی‌شود (۰ = همیشه نمایش).
+   ============================================================ */
+model Advertisement {
+  id             String   @id @default(cuid())
+  title          String
+  /* متن توضیح تبلیغ — کنار پوستر نمایش داده می‌شود */
+  text           String   @default("")
+  fileName       String
+  mimeType       String
+  size           Int
+  data           Bytes
+  /* سقف نمایش برای هر کاربر — صفر یعنی بدون محدودیت */
+  maxImpressions Int      @default(3)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+/* لاگ ورود/خروج همهٔ پنل‌ها (ادمین، حسابدار، پزشک، روانشناس)
+   فقط ادمین می‌تواند بخواند (روت /api/admin/logs) تا ورود و خروج
+   حسابدار هم قابل بررسی باشد. حداکثر ۳۰۰ رکورد آخر نگهداری می‌شود. */
+model AuthLog {
+  id     Int      @id @default(autoincrement())
+  /* admin | accountant | doctor | psychologist */
+  who    String
+  /* login | logout | failed | change */
+  action String
+  ip     String?
+  detail String?
+  at     DateTime @default(now())
+}
+
+/* ============================================================
+   رصد تغییر اطلاعات ورود (خواست صاحب سایت):
+   هر بار پزشک/روانشناس/حسابدار/مدیر یوزر یا پسورد خودش را عوض کند،
+   یک رکورد اینجا ثبت می‌شود تا ادمین با کلیک روی نام شخص در پنل،
+   بفهمد «چه چیزی» و «چه زمانی» عوض شده و یوزر/رمز جدید را ببیند.
+   رمز جدید به‌صورت متنِ خوانا ذخیره می‌شود چون ادمین باید بتواند
+   آن را نمایش بدهد (خواست صریح مدیر سامانه).
+   ============================================================ */
+model CredentialEvent {
+  id              String   @id @default(cuid())
+  /* admin | accountant | doctor | psychologist */
+  who             String
+  /* شناسه شخص — برای doctor/psychologist همان id رکورد؛ برای admin/accountant برچسب ثابت */
+  refId           String
+  personName      String
+  oldUsername     String?
+  newUsername     String?
+  passwordChanged Boolean  @default(false)
+  newPassword     String?
+  /* self = خود شخص | admin = ریست توسط ادمین */
+  by              String   @default("self")
+  ip              String?
+  at              DateTime @default(now())
+
+  @@index([refId, at])
+  @@index([who, at])
+}
+
+/* مورد ۱۷/۱۸ — درخواست خدمات پرستاری در منزل
+   بیمار فرم را پر می‌کند (نام، موبایل، آدرس دقیق)؛ کد رهگیری وجود ندارد —
+   پیگیری فقط تلفنی است. ادمین درخواست‌ها را از پنل مدیریت می‌بیند و کنترل می‌کند.
+   service: iv (وصل سرم و تزریقات) | lab (نمونه‌گیری آزمایش) | dressing (پانسمان و زخم) */
+model NursingRequest {
+  id        String   @id @default(cuid())
+  service   String
+  name      String
+  phone     String
+  address   String
+  note      String?
+  /* new | in_progress | done | cancelled */
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/* درخواست همکاری پزشکان و درمانگاه‌ها با دکتر ۲۴۷ — از فرم «همکاری با دکتر247» در فوتر
+   نام می‌تواند نام شخص یا نام درمانگاه باشد؛ پیگیری کاملاً تلفنی است (بدون کد رهگیری).
+   kind: doctor (پزشک) | clinic (درمانگاه)
+   status: new | in_progress | done | cancelled */
+model PartnerRequest {
+  id        String   @id @default(cuid())
+  kind      String   @default("doctor")
+  name      String
+  phone     String
+  address   String
+  note      String?
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/* ============================================================
+   فیش واریزی حق ویزیت — کارت‌به‌کارت بدون درگاه بانکی
+   - بیمار در گام نخست پذیرش هوشمند، عکس رسید + شماره رسید واریز را می‌فرستد
+   - تا تکمیل پذیرش (ساخت پرونده) recordId خالی است؛ در triage/start وصل می‌شود
+   - شماره رسید و تصویر فیش با AES-256-GCM رمزنگاری می‌شوند (crypto-fields)
+   - status: submitted (در انتظار بررسی) | verified | rejected
+   - رسید رد‌شده در همین جدول باقی می‌ماند تا تاریخچه کامل حفظ شود
+   ============================================================ */
+model PaymentReceipt {
+  id         String         @id @default(cuid())
+  recordId   String?
+  record     PatientRecord? @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  /* شماره رسید فیش واریزی — فقط رقم، رمزنگاری‌شده */
+  tracking   String
+  /* عکس رسید — رمزنگاری‌شده */
+  fileName   String
+  fileMime   String
+  fileSize   Int
+  fileData   Bytes
+  /* مبلغ اعلامی ویزیت (تومان) — هنگام اتصال به پرونده از نرخ پزشک ثبت می‌شود */
+  amount     Int?
+  status     String         @default("submitted")
+  verifiedBy String?
+  verifiedAt DateTime?
+  rejectNote String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+}
+
+/* ============================================================
+   آمار بازدید سایت (خواست صاحب سایت — مورد ۱۰):
+   هر بازدیدِ صفحه‌های عمومی سایت یک رکورد سبک ثبت می‌شود تا
+   ادمین بتواند ببیند هر روز چند نفر، با چه دستگاهی (اندروید/
+   آیفون/ویندوز/…) و کدام صفحه‌ها دیده شده‌اند.
+   - view: شناسهٔ صفحه (مثل home یا lab) برای گزارش صفحه‌ای
+   - path: مسیر کامل با پارامترها (بدون احراز هویت، بدون دادهٔ شخصی)
+   - device: android | iphone | ipad | windows | mac | linux | other
+   ============================================================ */
+model PageView {
+  id        String   @id @default(cuid())
+  view      String
+  path      String
+  device    String
+  day       String
+  /* آمار دقیق‌تر (خواست ۲ کاربر): بازدیدکننده یکتا + منبع ورودی + ساعت روز */
+  visitorId String   @default("")
+  referrer  String   @default("")
+  hour      Int      @default(-1)
+  createdAt DateTime @default(now())
+
+  @@index([day])
+  @@index([view])
+  @@index([device])
+  @@index([visitorId])
+}
+
+/* ============================================================
+   مدیریت محتوای سایت توسط ادمین (خواست صاحب سایت — مورد ۱۱):
+   متن‌ها، عنوان‌ها، دکمه‌ها و روشن/خاموش بخش‌های سایت؛ هر آیتم
+   یک کلید یکتا دارد. مقدار در دیتابیس مقدم بر مقدار پیش‌فرض
+   کد است (رکورد نبود = همان پیش‌فرض کد استفاده می‌شود).
+   - kind: text | textarea | toggle | link
+   - section: بخش بندی پنل ادمین (header/footer/hero/sections/...)
+   ============================================================ */
+model SiteContent {
+  key       String   @id
+  value     String
+  kind      String   @default("text")
+  section   String   @default("general")
+  label     String   @default("")
+  updatedAt DateTime @updatedAt
+}

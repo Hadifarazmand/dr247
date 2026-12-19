@@ -1,0 +1,1286 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-vazir);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ---------- Vazirmatn (self-hosted) ---------- */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- Dr247 palette: medical teal / emerald ---------- */
+:root {
+  --radius: 0.9rem;
+  /* مورد ۸: پس‌زمینه روشن کمی رنگ‌تر و گرم‌تر */
+  --background: oklch(0.982 0.012 178);
+  --foreground: oklch(0.24 0.03 220);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.03 220);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.03 220);
+  --primary: oklch(0.62 0.106 184);
+  --primary-foreground: oklch(0.99 0.005 180);
+  --secondary: oklch(0.955 0.025 178);
+  --secondary-foreground: oklch(0.38 0.06 190);
+  --muted: oklch(0.955 0.015 180);
+  --muted-foreground: oklch(0.5 0.03 210);
+  --accent: oklch(0.94 0.04 172);
+  --accent-foreground: oklch(0.35 0.07 175);
+  --destructive: oklch(0.577 0.215 27.325);
+  --border: oklch(0.9 0.02 185);
+  --input: oklch(0.92 0.02 185);
+  --ring: oklch(0.62 0.106 184);
+  --chart-1: oklch(0.62 0.106 184);
+  --chart-2: oklch(0.7 0.12 165);
+  --chart-3: oklch(0.8 0.14 85);
+  --chart-4: oklch(0.68 0.16 45);
+  --chart-5: oklch(0.62 0.2 12);
+  --sidebar: oklch(0.985 0.008 175);
+  --sidebar-foreground: oklch(0.24 0.03 220);
+  --sidebar-primary: oklch(0.62 0.106 184);
+  --sidebar-primary-foreground: oklch(0.99 0.005 180);
+  --sidebar-accent: oklch(0.94 0.04 172);
+  --sidebar-accent-foreground: oklch(0.35 0.07 175);
+  --sidebar-border: oklch(0.9 0.02 185);
+  --sidebar-ring: oklch(0.62 0.106 184);
+  --glass: oklch(1 0 0 / 72%);
+  --hero-glow-1: oklch(0.85 0.09 178 / 55%);
+  --hero-glow-2: oklch(0.88 0.07 165 / 45%);
+}
+
+.dark {
+  /* مورد ۸: پس‌زمینه تاریک عمیق‌تر با ته‌رنگ آبی-فیروزه‌ای جذاب‌تر */
+  --background: oklch(0.175 0.03 235);
+  --foreground: oklch(0.95 0.01 180);
+  --card: oklch(0.225 0.032 225);
+  --card-foreground: oklch(0.95 0.01 180);
+  --popover: oklch(0.215 0.028 215);
+  --popover-foreground: oklch(0.95 0.01 180);
+  --primary: oklch(0.75 0.115 178);
+  --primary-foreground: oklch(0.16 0.03 210);
+  --secondary: oklch(0.27 0.035 210);
+  --secondary-foreground: oklch(0.92 0.02 180);
+  --muted: oklch(0.26 0.03 215);
+  --muted-foreground: oklch(0.7 0.025 200);
+  --accent: oklch(0.3 0.05 190);
+  --accent-foreground: oklch(0.93 0.03 180);
+  --destructive: oklch(0.65 0.19 25);
+  --border: oklch(0.32 0.035 210 / 60%);
+  --input: oklch(0.33 0.035 210 / 70%);
+  --ring: oklch(0.75 0.115 178);
+  --chart-1: oklch(0.75 0.115 178);
+  --chart-2: oklch(0.75 0.13 165);
+  --chart-3: oklch(0.82 0.13 85);
+  --chart-4: oklch(0.72 0.15 45);
+  --chart-5: oklch(0.68 0.19 12);
+  --sidebar: oklch(0.19 0.028 218);
+  --sidebar-foreground: oklch(0.95 0.01 180);
+  --sidebar-primary: oklch(0.75 0.115 178);
+  --sidebar-primary-foreground: oklch(0.16 0.03 210);
+  --sidebar-accent: oklch(0.3 0.05 190);
+  --sidebar-accent-foreground: oklch(0.93 0.03 180);
+  --sidebar-border: oklch(0.32 0.035 210 / 60%);
+  --sidebar-ring: oklch(0.75 0.115 178);
+  --glass: oklch(0.19 0.028 218 / 78%);
+  --hero-glow-1: oklch(0.45 0.09 178 / 30%);
+  --hero-glow-2: oklch(0.4 0.08 165 / 25%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: oklch(0.62 0.106 184 / 25%);
+  }
+}
+
+/* ---------- custom scrollbar ---------- */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: oklch(0.62 0.106 184 / 35%);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.62 0.106 184 / 60%);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: oklch(0.75 0.115 178 / 35%);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.75 0.115 178 / 60%);
+}
+
+/* ---------- glass surfaces ---------- */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+
+/* ---------- gradient text ---------- */
+.gradient-text {
+  background: linear-gradient(120deg, oklch(0.62 0.106 184), oklch(0.7 0.13 165), oklch(0.62 0.106 184));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-pan 6s ease infinite;
+}
+@keyframes gradient-pan {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+
+/* مورد ۱۱ — تنفس نورانی حاشیه آبی «ویزیت آنلاین» در هدر */
+@keyframes hborder {
+  0%, 100% {
+    border-color: oklch(0.68 0.15 240 / 85%);
+    box-shadow: 0 0 14px rgba(14, 165, 233, 0.4), inset 0 0 8px rgba(14, 165, 233, 0.08);
+  }
+  50% {
+    border-color: oklch(0.75 0.17 235 / 100%);
+    box-shadow: 0 0 26px rgba(14, 165, 233, 0.6), inset 0 0 12px rgba(14, 165, 233, 0.14);
+  }
+}
+
+/* مورد ۹ — حس لمسی جذاب همه دکمه‌های خام: کلیک با فشردن فنری
+   (قبل از کلاس‌های خاص قرار گرفته تا هاور/کلیک دکمه‌های ویژه بازنویسی نشود) */
+@media (prefers-reduced-motion: no-preference) {
+  button:not([disabled]):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: scale(0.955);
+  }
+}
+
+/* مورد ۱۲ — دکمه «شروع پذیرش هوشمند» پررنگ و جذاب با هاله ضربان‌دار */
+.btn-hero-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: linear-gradient(115deg, oklch(0.55 0.13 184), oklch(0.62 0.15 168), oklch(0.68 0.16 155));
+  background-size: 200% auto;
+  color: white;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow:
+    0 6px 22px oklch(0.62 0.12 184 / 55%),
+    0 0 0 0 oklch(0.62 0.12 184 / 45%);
+  animation: hero-cta-glow 2.4s ease-in-out infinite;
+}
+.btn-hero-cta:hover {
+  background-position: left center;
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 14px 34px oklch(0.62 0.13 184 / 65%);
+}
+.btn-hero-cta:active { transform: translateY(-1px) scale(0.99); }
+.btn-hero-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, oklch(1 1 0 / 40%) 50%, transparent 62%);
+  transform: translateX(-160%);
+  transition: transform 0.8s ease;
+}
+.btn-hero-cta:hover::after { transform: translateX(160%); }
+@keyframes hero-cta-glow {
+  0%, 100% {
+    box-shadow:
+      0 6px 22px oklch(0.62 0.12 184 / 55%),
+      0 0 0 0 oklch(0.62 0.12 184 / 40%);
+  }
+  50% {
+    box-shadow:
+      0 6px 26px oklch(0.62 0.13 184 / 65%),
+      0 0 0 10px oklch(0.62 0.12 184 / 0%);
+  }
+}
+
+/* ---------- fancy buttons ---------- */
+.btn-med {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(120deg, oklch(0.58 0.11 184), oklch(0.66 0.12 168));
+  background-size: 150% auto;
+  color: white;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 4px 14px oklch(0.62 0.106 184 / 35%);
+}
+.btn-med:hover {
+  background-position: right center;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px oklch(0.62 0.106 184 / 50%);
+}
+.btn-med:active { transform: translateY(0); }
+
+.btn-accent {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(120deg, oklch(0.72 0.14 70), oklch(0.66 0.15 40));
+  background-size: 150% auto;
+  color: white;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 4px 14px oklch(0.72 0.14 70 / 35%);
+}
+.btn-accent:hover {
+  background-position: right center;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px oklch(0.72 0.14 70 / 50%);
+}
+.btn-accent:active { transform: translateY(0); }
+
+.btn-med::after, .btn-accent::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, oklch(1 1 0 / 35%) 50%, transparent 60%);
+  transform: translateX(-150%);
+  transition: transform 0.7s ease;
+}
+.btn-med:hover::after, .btn-accent:hover::after {
+  transform: translateX(150%);
+}
+
+/* مورد ۱۰ — دکمه «مشاهده پزشکان» کنار CTA اصلی: رنگی، با گرادیان آبی و درخشش عبوری؛
+   پررنگ ولی یک پله پایین‌تر از «شروع پذیرش هوشمند» تا تمرکز روی ویزیت آنلاین بماند */
+.btn-docs-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: none;
+  background-image: linear-gradient(120deg, oklch(0.55 0.14 250), oklch(0.58 0.14 265), oklch(0.52 0.15 285));
+  background-size: 170% auto;
+  color: white;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 6px 20px oklch(0.55 0.14 255 / 45%);
+}
+.btn-docs-cta:hover {
+  background-position: right center;
+  transform: translateY(-2.5px) scale(1.02);
+  box-shadow: 0 12px 30px oklch(0.55 0.15 262 / 60%);
+}
+.btn-docs-cta:active {
+  transform: translateY(-0.5px) scale(0.985);
+}
+.btn-docs-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, oklch(1 1 0 / 35%) 50%, transparent 62%);
+  transform: translateX(-160%);
+  transition: transform 0.8s ease;
+}
+.btn-docs-cta:hover::after { transform: translateX(160%); }
+
+/* ---------- segmented switch buttons (درمانگاه / پزشک / فیلترها) ---------- */
+.seg-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.seg-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 42%, oklch(0.62 0.106 184 / 22%) 50%, transparent 58%);
+  transform: translateX(-160%);
+  transition: transform 0.65s ease;
+}
+.seg-btn:hover::after {
+  transform: translateX(160%);
+}
+.seg-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px oklch(0.62 0.106 184 / 22%);
+}
+.seg-btn:active {
+  transform: translateY(0);
+}
+
+/* ---------- cards ---------- */
+.card-hover {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+/* مورد ۱: افکت‌های hover فقط روی دستگاه‌های با ماوس واقعی — روی موبایل/لمسی
+   هیچ حالت «کشیده» موقتی ایجاد نمی‌شود و کارت‌ها همیشه در یک حالت ثابت‌اند */
+@media (hover: hover) and (pointer: fine) {
+  .card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px oklch(0.4 0.08 190 / 14%);
+    border-color: oklch(0.62 0.106 184 / 45%);
+  }
+  .dark .card-hover:hover {
+    box-shadow: 0 18px 40px oklch(0.1 0.02 200 / 60%);
+  }
+}
+
+.ring-card {
+  position: relative;
+  background: var(--card);
+  border-radius: var(--radius);
+}
+.ring-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(135deg, oklch(0.62 0.106 184 / 55%), oklch(0.7 0.13 165 / 25%), oklch(0.62 0.106 184 / 55%));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  opacity: 0.7;
+}
+.ring-card:hover::before { opacity: 1; }
+
+/* ---------- animated blobs ---------- */
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  animation: blob-float 14s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes blob-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(24px, -30px) scale(1.08); }
+  66% { transform: translate(-18px, 18px) scale(0.94); }
+}
+
+/* ---------- بک‌گراند متحرک پنل‌ها — سه مسیر حرکتی سبک و GPU-friendly ---------- */
+.blob-anim {
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.drift-a { animation-name: drift-a; animation-duration: 16s; }
+.drift-b { animation-name: drift-b; animation-duration: 19s; }
+.drift-c { animation-name: drift-c; animation-duration: 22s; }
+@keyframes drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(34px, 44px) scale(1.1); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-44px, -30px) scale(0.92); }
+}
+@keyframes drift-c {
+  0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  50% { transform: translate(26px, -38px) scale(1.06) rotate(6deg); }
+}
+
+/* ---------- floating elements ---------- */
+.float-slow { animation: float-y 6s ease-in-out infinite; }
+.float-slower { animation: float-y 8.5s ease-in-out 0.8s infinite; }
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+/* ---------- نوار لغزنده شدت ۱ تا ۱۰ ---------- */
+.severity-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1.5rem;
+  background: transparent;
+}
+.severity-range::-webkit-slider-runnable-track {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: linear-gradient(to left, oklch(0.72 0.17 352), oklch(0.82 0.15 75), oklch(0.75 0.14 165));
+  box-shadow: inset 0 1px 3px oklch(0.2 0.05 200 / 25%);
+}
+.severity-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -0.45rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: oklch(0.98 0.02 200);
+  border: 3px solid oklch(0.62 0.106 184);
+  box-shadow: 0 3px 12px oklch(0.55 0.1 184 / 45%);
+  cursor: grab;
+  transition: transform 0.15s ease;
+}
+.severity-range::-webkit-slider-thumb:active { transform: scale(1.15); cursor: grabbing; }
+.severity-range::-moz-range-track {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: linear-gradient(to left, oklch(0.72 0.17 352), oklch(0.82 0.15 75), oklch(0.75 0.14 165));
+}
+.severity-range::-moz-range-thumb {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: oklch(0.98 0.02 200);
+  border: 3px solid oklch(0.62 0.106 184);
+  box-shadow: 0 3px 12px oklch(0.55 0.1 184 / 45%);
+  cursor: grab;
+}
+.severity-range:disabled { opacity: 0.55; cursor: wait; }
+
+/* ---------- typing dots ---------- */
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 99px;
+  background: oklch(0.62 0.106 184);
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* ---------- dark mode view-transition reveal ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: vt-reveal 0.55s ease-in-out;
+  z-index: 2;
+}
+@keyframes vt-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 90%) var(--vt-y, 6%)); }
+  to { clip-path: circle(130vmax at var(--vt-x, 90%) var(--vt-y, 6%)); }
+}
+
+/* ---------- services dropdown ---------- */
+.svc-panel {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.svc-item {
+  opacity: 0;
+  transform: translateX(12px);
+  transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s ease;
+}
+.svc-trigger:hover ~ .svc-panel,
+.svc-panel:hover {
+  opacity: 1;
+  transform: translateY(4px) scale(1);
+  pointer-events: auto;
+}
+.svc-trigger:hover ~ .svc-panel .svc-item { opacity: 1; transform: translateX(0); }
+.svc-trigger:hover ~ .svc-panel .svc-item:nth-child(1) { transition-delay: 0.03s; }
+.svc-trigger:hover ~ .svc-panel .svc-item:nth-child(2) { transition-delay: 0.08s; }
+.svc-trigger:hover ~ .svc-panel .svc-item:nth-child(3) { transition-delay: 0.13s; }
+.svc-trigger:hover ~ .svc-panel .svc-item:nth-child(4) { transition-delay: 0.18s; }
+.svc-trigger:hover ~ .svc-panel .svc-item:nth-child(5) { transition-delay: 0.23s; }
+.svc-wrap:hover .svc-panel { opacity: 1; transform: translateY(4px) scale(1); pointer-events: auto; }
+.svc-wrap:hover .svc-item { opacity: 1; transform: translateX(0); }
+.svc-wrap:hover .svc-item:nth-child(1) { transition-delay: 0.03s; }
+.svc-wrap:hover .svc-item:nth-child(2) { transition-delay: 0.08s; }
+.svc-wrap:hover .svc-item:nth-child(3) { transition-delay: 0.13s; }
+.svc-wrap:hover .svc-item:nth-child(4) { transition-delay: 0.18s; }
+.svc-wrap:hover .svc-item:nth-child(5) { transition-delay: 0.23s; }
+
+/* ---------- shine effect on doctor avatars ---------- */
+.avatar-shine {
+  position: relative;
+  overflow: hidden;
+}
+.avatar-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, oklch(1 1 0 / 40%) 50%, transparent 70%);
+  transform: translateX(-160%);
+  transition: transform 0.8s ease;
+}
+.group:hover .avatar-shine::after { transform: translateX(160%); }
+
+/* ---------- green scroll progress (sticks under the header) ---------- */
+.scroll-progress-fill {
+  position: relative;
+  background: linear-gradient(90deg, oklch(0.66 0.12 168), oklch(0.62 0.106 184) 55%, oklch(0.75 0.115 178));
+  box-shadow: 0 0 10px oklch(0.62 0.106 184 / 55%), 0 1px 0 oklch(0.62 0.106 184 / 35%);
+}
+.scroll-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(105deg, transparent 30%, oklch(1 1 0 / 55%) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: progress-shine 2.6s linear infinite;
+}
+@keyframes progress-shine {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* ---------- print ---------- */
+@media print {
+  .no-print { display: none !important; }
+}
+
+/* ---------- fancy icon wiggle (کارت‌های ویژگی و خدمات) ---------- */
+.icon-wiggle {
+  animation: icon-wiggle 3.2s ease-in-out infinite;
+}
+@keyframes icon-wiggle {
+  0%, 16%, 100% { transform: rotate(0deg) scale(1); }
+  4% { transform: rotate(-7deg) scale(1.06); }
+  8% { transform: rotate(6deg) scale(1.06); }
+  12% { transform: rotate(-4deg) scale(1.04); }
+}
+
+/* ---------- hover glow برای باکس‌های مهم ---------- */
+.glow-hover {
+  transition: box-shadow 0.45s ease, border-color 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.glow-hover:hover {
+  box-shadow: 0 0 0 1px oklch(0.62 0.106 184 / 30%), 0 16px 46px -12px oklch(0.62 0.106 184 / 40%);
+  transform: translateY(-3px);
+}
+
+/* ---------- انیمیشن هاور سراسری دکمه‌ها و آیکون‌ها ---------- */
+/* hpop: بالا پریدن نرم دکمه (هماهنگ با لوگو و حساب من) */
+.hpop {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease,
+    background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  will-change: transform;
+}
+.hpop:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 22px -6px oklch(0.62 0.106 184 / 40%);
+}
+.hpop:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+}
+/* hicon: جشمیدن آیکون داخل دکمه هنگام هاور (دکمه باید group باشد) */
+.hicon {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .hicon {
+  transform: scale(1.18) rotate(-8deg);
+}
+.group:hover .hicon-bounce {
+  animation: hicon-bounce 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes hicon-bounce {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-3px) scale(1.12); }
+  70% { transform: translateY(-1px) scale(1.06); }
+}
+
+/* ---------- لودینگ: خط ECG متحرک + درخشش نوار پیشرفت ---------- */
+.ecg-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ecg-draw 1.7s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
+}
+@keyframes ecg-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  10% { opacity: 1; }
+  58% { stroke-dashoffset: 0; opacity: 1; }
+  82% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
+}
+.loader-bar {
+  position: relative;
+  overflow: hidden;
+}
+.loader-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, oklch(1 1 0 / 55%) 50%, transparent 60%);
+  transform: translateX(-160%);
+  animation: loader-shine 1.3s linear infinite;
+}
+@keyframes loader-shine {
+  to { transform: translateX(160%); }
+}
+
+/* ---------- لبه پیشرفت: نوار سبز ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .blob, .blob-anim, .float-slow, .float-slower, .icon-wiggle, .gradient-text, .scroll-progress-fill::after,
+  .ecg-line, .loader-bar::after, .hicon, .hicon-bounce,
+  /* مورد ۱۱/۱۲ — انیمیشن‌های هدر و دکمه اصلی برای کاربران حساس به حرکت خاموش می‌شود */
+  .btn-hero-cta {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .ecg-line {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ============================================================
+   مورد ۲۲ — بهینه‌سازی کامل موبایل
+   ============================================================ */
+
+/* ۱) لمس تمیز: بدون فلش هایلایت؛ بدون کش مرورگر؛ بدون زوم متن خودکار */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+html {
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* ۲) ناحیه امن گوشی‌های نوچ‌دار (آیفون/اندروید مدرن) */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ۳) قواعد فقط-موبایل (تا تبلت) */
+@media (max-width: 640px) {
+  /* ۳الف) فونت ورودی ۱۶px — جلوگیری از زوم خودکار iOS هنگام تایپ */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  /* ۳ب) هدف لمسی راحت؛ بدون تاخیر ۳۰۰ms لمس */
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
+  /* ۳ج) تب‌های افقی بدون نوار اسکرول زشت */
+  [role="tablist"] {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  [role="tablist"]::-webkit-scrollbar {
+    display: none;
+  }
+  /* ۳د) هاور‌ها روی لمس بی‌اثر به‌جای «چسبیدن» بعد از تپ */
+  .card-hover:active,
+  .hpop:active {
+    transform: none;
+  }
+  /* ۳ه) پنل‌های اسکرول‌خور با مومنتوم نرم iOS */
+  [class*="max-h-"] {
+    -webkit-overflow-scrolling: touch;
+  }
+  /* ۳و) سایه‌های سنگین روی موبایل سبک‌تر — روان‌تر شدن اسکرول */
+  .shadow-2xl { box-shadow: 0 12px 32px -12px oklch(0.2 0.05 180 / 30%); }
+  /* ۳ز) انیمیشن‌های شناور ملایم‌تر برای صرفه‌جویی باتری و GPU */
+  .float-slow, .float-slower {
+    animation-duration: 9s;
+  }
+}
+
+/* ۴) کوت‌ساز متن در موبایل برای تیترهای بلند */
+@media (max-width: 640px) {
+  h1, h2, h3 {
+    overflow-wrap: break-word;
+  }
+}
+
+/* ============================================================
+   مورد ۱۱ — پولیش نهایی انیمیشن‌ها و دکمه‌ها (۲۴ا)
+   ============================================================ */
+
+/* حلقه چرخان گرادیانی دور لوگو — با احترام به prefers-reduced-motion */
+.logo-ring {
+  position: absolute;
+  inset: -0.25rem;
+  border-radius: 1.35rem;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    oklch(0.62 0.106 184 / 55%) 70deg,
+    transparent 150deg,
+    oklch(0.7 0.13 165 / 50%) 230deg,
+    transparent 320deg
+  );
+  filter: blur(2px);
+  animation: logo-ring-spin 7s linear infinite;
+  pointer-events: none;
+}
+@keyframes logo-ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* شیمر نرم روی نشان‌های شمارنده ادمین */
+.count-badge {
+  position: relative;
+  overflow: hidden;
+}
+.count-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, oklch(1 1 0 / 45%) 50%, transparent 65%);
+  transform: translateX(-160%);
+  animation: badge-shine 2.8s ease-in-out infinite;
+}
+@keyframes badge-shine {
+  0%, 55% { transform: translateX(-160%); }
+  85%, 100% { transform: translateX(160%); }
+}
+
+/* انیمیشن ورود ملایم برای پنجره‌های گفتگو */
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-ring, .count-badge::after {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   نسخه ۱۰٫۲ — مورد ۷/۸/۱۳: جذابیت UI در همه بخش‌ها
+   سایه نرم برای باکس‌ها، هاور رنگی زیبا در تم روشن و تاریک،
+   بک‌گراند هاله‌ای جذاب و انیمیشن‌های سبک جدید
+   ============================================================ */
+
+/* ---- مورد ۸: هاله‌های رنگی نرم پشت کل سایت (بخش بیماران + پنل‌ها) ----
+   پس‌زمینه body به canvas منتقل می‌شود؛ این لایه ثابت بالای canvas و
+   زیر همه محتواها قرار می‌گیرد و حس عمق و رنگ می‌دهد */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(560px 420px at 88% -60px, oklch(0.85 0.11 175 / 20%), transparent 70%),
+    radial-gradient(640px 480px at -80px 30%, oklch(0.88 0.10 200 / 16%), transparent 70%),
+    radial-gradient(720px 540px at 50% 115%, oklch(0.9 0.09 150 / 13%), transparent 72%);
+}
+.dark body::before {
+  background:
+    radial-gradient(560px 420px at 88% -60px, oklch(0.52 0.11 185 / 16%), transparent 70%),
+    radial-gradient(640px 480px at -80px 30%, oklch(0.45 0.10 250 / 14%), transparent 70%),
+    radial-gradient(720px 540px at 50% 115%, oklch(0.48 0.09 165 / 11%), transparent 72%);
+}
+
+/* ---- مورد ۷: سایه نرم پیش‌فرض برای باکس‌های سایت در هر دو تم ---- */
+.ring-card,
+.rounded-3xl.border,
+.rounded-2xl.border,
+.rounded-xl.border.bg-card {
+  box-shadow:
+    0 1px 2px oklch(0.4 0.06 190 / 5%),
+    0 10px 28px oklch(0.4 0.06 190 / 7%);
+}
+.dark .ring-card,
+.dark .rounded-3xl.border,
+.dark .rounded-2xl.border,
+.dark .rounded-xl.border.bg-card {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 22%),
+    0 10px 28px rgb(0 0 0 / 26%);
+}
+
+/* ---- مورد ۷: هاور رنگی جذاب باکس‌ها — روشن: فیروزه‌ای، تاریک: امولسنت/بنفش ملایم ---- */
+@media (hover: hover) and (pointer: fine) {
+  .rounded-2xl.border:hover,
+  .rounded-3xl.border:hover {
+    border-color: oklch(0.62 0.106 184 / 45%);
+    box-shadow:
+      0 1px 2px oklch(0.4 0.06 190 / 5%),
+      0 14px 34px oklch(0.62 0.106 184 / 14%);
+  }
+  .dark .rounded-2xl.border:hover,
+  .dark .rounded-3xl.border:hover {
+    border-color: oklch(0.75 0.115 178 / 45%);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 22%),
+      0 14px 34px rgb(0 0 0 / 34%);
+  }
+}
+
+/* ---- مورد ۷: هاور رنگی دکمه‌ها — سایه رنگی متناسب تم، بدون تغییر شکل کلی ---- */
+@media (hover: hover) and (pointer: fine) {
+  button:not([disabled]):not(.no-hover-glow):hover {
+    box-shadow:
+      0 4px 16px oklch(0.62 0.106 184 / 22%),
+      0 1px 2px oklch(0.4 0.06 190 / 8%);
+  }
+  .dark button:not([disabled]):not(.no-hover-glow):hover {
+    box-shadow:
+      0 4px 16px oklch(0.75 0.115 178 / 18%),
+      0 1px 2px rgb(0 0 0 / 30%);
+  }
+}
+
+/* ---- مورد ۱۳: ورود نرم باکس‌های آمار پنل‌ها ---- */
+@keyframes stat-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.stat-pop {
+  animation: stat-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- مورد ۱۳: خط درخشان زیر عنوان‌های بخش‌ها ---- */
+.title-shine {
+  position: relative;
+}
+.title-shine::after {
+  content: "";
+  position: absolute;
+  inset-inline: 30%;
+  bottom: -6px;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, oklch(0.62 0.106 184 / 70%), transparent);
+  background-size: 200% auto;
+  animation: gradient-pan 5s ease infinite;
+}
+.dark .title-shine::after {
+  background: linear-gradient(90deg, transparent, oklch(0.75 0.115 178 / 70%), transparent);
+  background-size: 200% auto;
+}
+
+/* موبایل: تپ هایلایت رنگی مرورگر خاموش — حس اپلیکیشنی */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ============================================================
+   بهینه‌سازی انیمیشن‌ها — فناوری جدید: CSS Scroll-Driven Animations
+   (progressive enhancement — فقط در مرورگرهای مدرن؛ بقیه بدون تغییر)
+   انیمیشن «ورود بخش‌ها» بدون هیچ جاوااسکریپت و کاملاً روی GPU اجرا می‌شود
+   و برای کاربران با prefers-reduced-motion هم خاموش است.
+   ============================================================ */
+.reveal {
+  will-change: transform, opacity;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-in 1 both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    @keyframes reveal-in {
+      from {
+        opacity: 0.001;
+        transform: translateY(28px) scale(0.995);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    /* محتوای داخل بخش‌های reveal به‌صورت گام‌به‌گام هم فعال می‌شود */
+    .reveal > * {
+      animation: reveal-child 1 both;
+      animation-timeline: view();
+      animation-range: entry 8% entry 45%;
+    }
+    @keyframes reveal-child {
+      from { opacity: 0.001; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+}
+
+/* ============================================================
+   مورد ۴و۵ — بخش «دسترسی سریع به دکتر و دارو»:
+   درخشش متحرک عنوان (شاین طلایی-فیروزه‌ای) + حلقهٔ چرخان آیکون‌ها
+   + شاین عبوری روی کارت‌ها + هالهٔ تنفس دور کارت‌ها
+   ============================================================ */
+.quick-title-shimmer {
+  background: linear-gradient(
+    100deg,
+    oklch(0.55 0.13 185) 0%,
+    oklch(0.7 0.14 165) 28%,
+    oklch(0.78 0.14 95) 50%,
+    oklch(0.7 0.14 165) 72%,
+    oklch(0.55 0.13 185) 100%
+  );
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: quick-title-pan 3.2s ease-in-out infinite;
+}
+@keyframes quick-title-pan {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+
+/* حلقهٔ نقطه‌چین چرخان دور آیکون هر کارت */
+.quick-icon-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 1.35rem;
+  border: 2px dashed rgba(255, 255, 255, 0.55);
+  animation: quick-ring-spin 14s linear infinite;
+  pointer-events: none;
+}
+@keyframes quick-ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* هاور نرم و زیبای کارت‌های خدمات (اصلاح مورد کاربر — نه رنگ‌شدن یکو):
+   به‌جای «شاین» عبوری سریع و زننده، یک هالهٔ گرادیانی بسیار ملایم
+   به‌آرام (۰٫۷ ثانیه) روی سطح کارت پیدا می‌شود و با خروج موس آرام
+   محو می‌شود؛ کاملاً نرم و چشم‌نواز */
+.quick-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(130% 110% at 85% 0%, rgba(255, 255, 255, 0.14), transparent 55%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), transparent 45%);
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 0.7s ease-out, transform 1.1s ease-out;
+  pointer-events: none;
+}
+.quick-shine:hover::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* هالهٔ تنفس دور کارت‌ها — هر کارت با تأخیر متفاوت */
+@keyframes quick-card-glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--glow-color, rgba(20, 184, 166, 0.35)); }
+  50% { box-shadow: 0 0 22px 3px var(--glow-color, rgba(20, 184, 166, 0.35)); }
+}
+.quick-card-glow {
+  animation: quick-card-glow 3.4s ease-in-out infinite;
+}
+
+/* دکمهٔ «شروع» — خط براق عبوری دائمی */
+.quick-start-pill {
+  position: relative;
+  overflow: hidden;
+}
+.quick-start-pill::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 40%;
+  background: linear-gradient(115deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  animation: quick-pill-shine 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes quick-pill-shine {
+  0% { right: -45%; }
+  60%, 100% { right: 110%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-title-shimmer, .quick-icon-ring, .quick-card-glow, .quick-start-pill::after { animation: none !important; }
+}
+
+/* ============================================================
+   مورد ۱۱ کاربر — کادر جست‌وجوی صفحهٔ ویزیت آنلاین
+   جملهٔ «جست و جو پزشک، بیمار یا تخصص» با گرادیان رنگی زیبا و
+   درخشش نرم داخل خود کادر نمایش داده می‌شود.
+   ============================================================ */
+.dr247-search-input::placeholder {
+  background: linear-gradient(90deg, #0ea5e9, #8b5cf6, #d946ef, #0ea5e9);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: dr247-search-shine 5s linear infinite;
+}
+@keyframes dr247-search-shine {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 220% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dr247-search-input::placeholder { animation: none !important; }
+}
+
+/* اسکرول افقی چیپ‌های تخصص — بدون نوار اسکرول، با فاصلهٔ مناسب در موبایل */
+.dr247-hscroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.dr247-hscroll > * { scroll-snap-align: start; }
+.dr247-hscroll::-webkit-scrollbar { display: none; }
+
+/* ============================================================
+   محافظ لودر — انیمیشن CSS مستقل از rAF؛ حتی در تب پس‌زمینه یا
+   مرورگرهایی که rAF را موقتاً متوقف می‌کنند اجرا می‌شود و پایانش
+   لودر را می‌بندد (دیگر هیچ‌وقت کاربر پشت صفحهٔ سفید گیر نمی‌کند)
+   ============================================================ */
+@keyframes dr247-loader-guard {
+  from { transform: translateY(0); }
+  to { transform: translateY(1px); }
+}
+.dr247-loader-guard {
+  animation: dr247-loader-guard 1.3s linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dr247-loader-guard { animation-duration: 0.2s; }
+}
+
+/* ============================================================
+   درخشش عبوری دکمهٔ شناور «بازگشت به بالا» (فقط صفحهٔ اصلی)
+   ============================================================ */
+@keyframes dr247-btn-shine {
+  0% { transform: translateX(180%); }
+  55%, 100% { transform: translateX(-320%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="dr247-btn-shine"] { animation: none !important; }
+}
+
+/* ============================================================
+   دکمهٔ «بازگشت به بالا» — پویش نرم دو خط بالارونده (آیکون زیبا)
+   خط اول و دوم با تأخیر متناوب به بالا می‌خزند و برمی‌گردند
+   ============================================================ */
+@keyframes dr247-chev-slide {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  45% { transform: translateY(-2.6px); opacity: 0.75; }
+  60% { transform: translateY(-0.4px); opacity: 1; }
+}
+.dr247-chev-1 { animation: dr247-chev-slide 1.6s ease-in-out infinite; }
+.dr247-chev-2 { animation: dr247-chev-slide 1.6s ease-in-out 0.18s infinite; transform-origin: center; }
+/* در حالت هاور پویش کمی تندتر می‌شود — حس واکنش زنده */
+.group:hover .dr247-chev-1 { animation-duration: 0.8s; }
+.group:hover .dr247-chev-2 { animation-duration: 0.8s; }
+@media (prefers-reduced-motion: reduce) {
+  .dr247-chev-1, .dr247-chev-2 { animation: none !important; }
+}
+
+/* ============================================================
+   مورد ۲ کاربر — ورود نرم سایت بعد از لودینگ:
+   صفحه تا پایان لودر پنهان است؛ با بسته‌شدن لودر، کلاس dr247-reveal
+   روی <html> گذاشته می‌شود و کل سایت با یک افکت آرام (محو + بالا آمدن)
+   داخل صفحه می‌آید — دیگر هیچ صفحه‌ای «یکو نمی‌پرد».
+   fail-safe: اگر به هر دلیل JS لودر اجرا نشود، بعد از ۴ ثانیه صفحه
+   به‌طور خودکار نمایان می‌شود (هیچ‌وقت صفحهٔ سفید ابدی نداریم).
+   ============================================================ */
+html.dr247-boot .dr247-entrance {
+  opacity: 0;
+  animation: dr247-boot-failsafe 0.6s ease 3.8s forwards;
+}
+@keyframes dr247-boot-failsafe {
+  to { opacity: 1; transform: none; }
+}
+html.dr247-reveal .dr247-entrance {
+  animation: dr247-page-enter 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes dr247-page-enter {
+  from { opacity: 0; transform: translateY(16px) scale(0.996); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.dr247-boot .dr247-entrance { opacity: 1 !important; animation: none !important; }
+  html.dr247-reveal .dr247-entrance { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+
+/* ============================================================
+   پرداخت نهایی انیمیشن‌ها و رنگ‌ها — مورد ۴ و ۵ کاربر:
+   ورود پله‌ای (stagger) برای کارت‌ها و بخش‌ها + حلقهٔ تمرکز نرم +
+   جزئیات هاور ظریف. همه با منحنی مطمئن cubic-bezier(0.22,1,0.36,1)
+   و با احترام کامل به prefers-reduced-motion.
+   ============================================================ */
+
+/* ورود پله‌ای: کافی است به کارت‌ها کلاس rise-in بدهیم؛ با
+   --rise-delay ترتیب ظاهرشدن کنترل می‌شود (۰٫۰۶ ثانیه پله‌ها) */
+.rise-in {
+  opacity: 0;
+  animation: rise-in-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--rise-delay, 0s);
+}
+@keyframes rise-in-enter {
+  from { opacity: 0; transform: translateY(14px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* هاور ظریف برای کارت‌های اطلاع‌رسانی تنظیمات (بله/تلگرام/ایمیل و…) */
+@media (hover: hover) and (pointer: fine) {
+  .rounded-3xl.border.bg-card {
+    transition: border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  }
+}
+
+/* حلقهٔ تمرکز نرم و یکدست برای کل سایت — دسترسی‌پذیری + زیبایی */
+:where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid oklch(0.62 0.106 184 / 55%);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* باحاله‌شدن حاشیهٔ ورودی‌ها هنگام تمرکز — آرام و رنگ سایت */
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  transition: box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+
+/* ============================================================
+   خواست ۱۰ کاربر — شیشه‌پرداخت طراحی نسخهٔ جدید:
+   هاورهای تازه، درخشش دکمه‌ها و عمق کارت‌ها (همه GPU و سبک)
+   ============================================================ */
+
+/* ۱) هاور کارت‌ها: بالا آمدن نرم + سایهٔ رنگی سایت — روی کارت‌هایی که
+      کلاس اختصاصی ندارند هم حس یکدست می‌دهد (فقط دسکتاپ با ماوس واقعی) */
+@media (hover: hover) and (pointer: fine) {
+  .card-hover-lift {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.45s ease;
+    will-change: transform;
+  }
+  .card-hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -18px oklch(0.62 0.106 184 / 45%);
+    border-color: oklch(0.62 0.106 184 / 40%);
+  }
+}
+
+/* ۲) درخشش عبوری دکمه‌های اصلی — بعد از هاور یک نور از روی متن می‌گذرد */
+.shine-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.shine-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.28) 48%, transparent 62%);
+  transform: translateX(160%);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.shine-btn:hover::before { transform: translateX(-160%); }
+
+/* ۳) پالس نرم زیر دکمهٔ CTA اصلی — توجه را بدون چشم‌دلی بی‌عادت جلب می‌کند */
+@keyframes cta-glow-pulse {
+  0%, 100% { box-shadow: 0 10px 28px -10px oklch(0.62 0.106 184 / 55%); }
+  50% { box-shadow: 0 10px 34px -6px oklch(0.62 0.106 184 / 75%); }
+}
+.cta-glow { animation: cta-glow-pulse 3.2s ease-in-out infinite; }
+
+/* ۴) هاور لینک‌های متنی: خط زیرین رنگی از راست کشیده می‌شود */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  width: 100%;
+  border-radius: 999px;
+  background: oklch(0.62 0.106 184 / 70%);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-underline:hover::after { transform: scaleX(1); }
+
+/* ۵) احترام به کاهش حرکت — همهٔ جلوه‌های جدید خاموش می‌شوند */
+@media (prefers-reduced-motion: reduce) {
+  .shine-btn::before { display: none; }
+  .cta-glow { animation: none; }
+  .card-hover-lift:hover { transform: none; }
+}

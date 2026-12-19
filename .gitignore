@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.env
+db/custom.db
+db/custom.db-shm
+db/custom.db-wal
+db/.keys.json
+*.log

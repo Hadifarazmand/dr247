@@ -1,0 +1,9 @@
+# نصب‌شده توسط deploy/apache-lamp.sh — ریدایرکت HTTP به HTTPS
+<VirtualHost *:80>
+    ServerName __DOMAIN__
+
+    Redirect permanent / https://__DOMAIN__/
+
+    ErrorLog ${APACHE_LOG_DIR}/dr247-error.log
+    CustomLog ${APACHE_LOG_DIR}/dr247-access.log combined
+</VirtualHost>
